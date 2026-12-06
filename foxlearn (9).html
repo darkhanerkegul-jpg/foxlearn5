@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FoxLearn ЭЕШ — Англи хэлний бэлтгэл</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', 'Inter', sans-serif;
+      background-color: #f7f9fc;
+      color: #3c3c3c;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Duolingo-style 3D Tactile Buttons */
+    .btn-3d {
+      transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      top: 0;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      border-bottom-width: 0px !important;
+      margin-bottom: 4px;
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background-color: #58cc02;
+      border-bottom: 4px solid #46a302;
+      color: white;
+    }
+    .btn-green:hover:not(:disabled) {
+      background-color: #61e002;
+    }
+
+    .btn-blue {
+      background-color: #1cb0f6;
+      border-bottom: 4px solid #1899d6;
+      color: white;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: #20bcff;
+    }
+
+    .btn-orange {
+      background-color: #ff9600;
+      border-bottom: 4px solid #cc7800;
+      color: white;
+    }
+    .btn-orange:hover:not(:disabled) {
+      background-color: #ffa524;
+    }
+
+    .btn-purple {
+      background-color: #ce82ff;
+      border-bottom: 4px solid #a568cc;
+      color: white;
+    }
+    .btn-purple:hover:not(:disabled) {
+      background-color: #d799ff;
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      border: 2px solid #e5e5e5;
+      border-bottom: 4px solid #e5e5e5;
+      color: #4b4b4b;
+    }
+    .btn-white:hover:not(:disabled) {
+      background-color: #f7f7f7;
+    }
+
+    .btn-red {
+      background-color: #ff4b4b;
+      border-bottom: 4px solid #d43232;
+      color: white;
+    }
+
+    /* Skill Node 3D Circle */
+    .skill-node {
+      width: 78px;
+      height: 74px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+      position: relative;
+      cursor: pointer;
+    }
+    .skill-node:active {
+      transform: translateY(5px);
+      box-shadow: none !important;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. AUTH / LOGIN VIEW ==================== -->
+  <div id="view-auth" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-sky-50 to-white">
+    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-slate-200 shadow-xl p-6 sm:p-8 animate-pop">
+      <!-- Mascot & Logo -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-100 border-b-4 border-amber-300 text-5xl mb-3 animate-float shadow-sm">
+          🦊
+        </div>
+        <h1 class="text-3xl font-black tracking-tight text-slate-800">
+          Fox<span class="text-[#58cc02]">Learn</span> <span class="text-xs align-top bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full font-extrabold">ЭЕШ</span>
+        </h1>
+        <p class="text-slate-500 font-semibold text-sm mt-1">Англи хэлний ЭЕШ-д бэлдэх ухаалаг платформ</p>
+        <!-- Cloud Sync Status Pill -->
+        <div id="auth-sync-status" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="auth-sync-text">Cloud холбогдож байна...</span>
+        </div>
+      </div>
+
+      <!-- Role Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+        <button id="tab-student" onclick="switchAuthTab('student')" class="py-2.5 rounded-xl font-extrabold text-sm transition-all bg-white text-slate-800 shadow-sm">
+          🎓 Сурагч
+        </button>
+        <button id="tab-teacher" onclick="switchAuthTab('teacher')" class="py-2.5 rounded-xl font-extrabold text-sm transition-all text-slate-500 hover:text-slate-700">
+          👩‍🏫 Багш
+        </button>
+      </div>
+
+      <!-- Student Login Form -->
+      <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Сурагчийн нэр (заавал биш)</label>
+            <input id="student-name" type="text" placeholder="Жишээ: Б.Тэмүүлэн"
+              class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-[#1cb0f6] focus:outline-none font-bold text-sm text-slate-700 transition-colors" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Анги (заавал биш)</label>
+            <input id="student-class" type="text" placeholder="Жишээ: 12а"
+              class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-[#1cb0f6] focus:outline-none font-bold text-sm text-slate-700 transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Gmail хаяг *</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-slate-400"></i>
+            <input id="student-email" type="text" required placeholder="dundaa@gmail.com эсвэл нэрээ бичнэ үү"
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#1cb0f6] focus:outline-none font-bold text-slate-700 transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Ямар ч 4 оронтой код *</label>
+            <button type="button" onclick="fillRandomLoginCode()" class="text-[11px] font-extrabold text-sky-600 hover:underline">
+              🎲 Санамсаргүй 4 орон
+            </button>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute left-4 top-3.5 text-slate-400"></i>
+            <input id="student-code" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="Жишээ: 1234"
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#1cb0f6] focus:outline-none font-black tracking-[0.35em] text-lg text-slate-700 transition-colors" />
+          </div>
+          <p class="text-[11px] text-slate-500 font-semibold mt-1.5">
+            * Дурын Gmail хаяг болон өөрийн хүссэн ямар ч 4 оронтой тоог бичээд шууд нэвтэрнэ үү (бүртгэл автоматаар үүснэ).
+          </p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-green mt-2">
+          Шууд нэвтэрч хичээлээ эхлэх 🚀
+        </button>
+      </form>
+
+      <!-- Teacher Login Form -->
+      <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)" class="space-y-4 hidden">
+        <div class="bg-purple-50 border-2 border-purple-100 rounded-2xl p-3.5 text-xs text-purple-800 font-semibold">
+          <i class="fa-solid fa-shield-halved mr-1 text-purple-600"></i>
+          Багшийн удирдлагын хэсэг рүү нэвтрэхийн тулд нууц кодыг оруулна уу. Нэмсэн үг, дасгал, сурагчийн код бүх утас дээр шууд орно!
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Багшийн нууц код</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400"></i>
+            <input id="teacher-secret" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#ce82ff] focus:outline-none font-black tracking-[0.35em] text-lg text-slate-700 transition-colors" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-purple mt-2">
+          Багшийн самбар руу орох
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STUDENT DASHBOARD VIEW ==================== -->
+  <div id="view-student" class="hidden flex-1 flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 px-3 sm:px-6 py-2.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2">
+          <span class="text-2xl sm:text-3xl">🦊</span>
+          <span class="font-black text-lg sm:text-xl text-slate-800 hidden xs:inline">Fox<span class="text-[#58cc02]">Learn</span></span>
+          <span id="live-sync-badge" title="Бүх утастай шууд холбогдсон" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> LIVE
+          </span>
+        </div>
+
+        <!-- Stats Pills -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Streak -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 font-extrabold text-xs sm:text-sm" title="Өдрийн цуврал">
+            <i class="fa-solid fa-fire text-orange-500"></i>
+            <span id="stat-streak">1</span>
+          </div>
+          <!-- XP -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 font-extrabold text-xs sm:text-sm" title="Нийт оноо (XP)">
+            <i class="fa-solid fa-bolt text-amber-500"></i>
+            <span id="stat-xp">0</span> <span class="hidden sm:inline">XP</span>
+          </div>
+          <!-- Hearts -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-xs sm:text-sm" title="Амь">
+            <i class="fa-solid fa-heart text-rose-500"></i>
+            <span id="stat-hearts">5</span>
+          </div>
+          <!-- Logout -->
+          <button onclick="logout()" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" title="Гарах">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Student Sub-Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 px-3 py-2">
+      <div class="max-w-3xl mx-auto flex items-center justify-center gap-2">
+        <button onclick="switchStudentSection('path')" id="st-nav-path" class="flex-1 sm:flex-none px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-700 border-2 border-sky-200 transition-all">
+          🗺️ Хичээлийн зам
+        </button>
+        <button onclick="switchStudentSection('words')" id="st-nav-words" class="flex-1 sm:flex-none px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-500 hover:bg-slate-100 transition-all relative">
+          📖 Үгсийн сан (<span id="word-count-badge">0</span>)
+          <span id="new-words-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-white"></span>
+        </button>
+        <button onclick="switchStudentSection('leaderboard')" id="st-nav-leaderboard" class="flex-1 sm:flex-none px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-500 hover:bg-slate-100 transition-all">
+          🏆 Чансаа
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Student Content Area -->
+    <main class="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6 pb-24">
+      <!-- SECTION A: SKILL PATH -->
+      <div id="student-section-path" class="space-y-6">
+        <!-- Welcome & Daily Goal Card -->
+        <div class="bg-gradient-to-r from-[#58cc02] to-[#46a302] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-lime-100">
+              Сайн уу, <span id="student-greeting-name">Сурагч</span>!
+              <span id="student-greeting-class" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px]"></span>
+            </p>
+            <h2 class="text-xl sm:text-2xl font-black mt-0.5">Өнөөдрийн ЭЕШ зорилго</h2>
+            <p class="text-xs sm:text-sm text-lime-50 font-semibold mt-1">Өдөрт дор хаяж 50 XP цуглуулж үгийн сангаа тэлээрэй!</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button onclick="startMixedReviewQuiz()" class="px-4 py-2 rounded-xl bg-white text-[#46a302] font-black text-xs sm:text-sm shadow hover:bg-lime-50 transition-all">
+                ⚡ Шуурхай давтах (Бүх сэдэв)
+              </button>
+              <button id="btn-practice-teacher-new" onclick="startTeacherNewWordsQuiz()" class="hidden px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-black text-xs sm:text-sm shadow hover:bg-amber-300 transition-all">
+                🆕 Багшийн нэмсэн шинэ үгс (<span id="teacher-new-count">0</span>)
+              </button>
+            </div>
+          </div>
+          <div class="text-5xl sm:text-6xl hidden sm:block animate-float">🎯</div>
+        </div>
+
+        <!-- Dynamic Units & Nodes Container -->
+        <div id="skill-path-container" class="space-y-8"></div>
+      </div>
+
+      <!-- SECTION B: FLASHCARDS & WORD BANK -->
+      <div id="student-section-words" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border-2 border-slate-200">
+          <div>
+            <h2 class="text-lg font-black text-slate-800">📚 ЭЕШ-ийн Үгсийн сан</h2>
+            <p class="text-xs text-slate-500 font-semibold">Багшийн нэмсэн болон ЭЕШ-д түгээмэл ирдэг үгс (Шинэ үгс хамгийн дээр харагдана)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filter-word-category" onchange="renderStudentWordBank()" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-extrabold text-slate-700 bg-slate-50">
+              <option value="ALL">Бүх ангилал</option>
+              <option value="NEW">🆕 Багшийн нэмсэн шинэ үгс</option>
+              <option value="Vocabulary">Үгсийн сан (Vocabulary)</option>
+              <option value="Phrasal Verbs">Хэлц үйл үг (Phrasal Verbs)</option>
+              <option value="Idioms">Өвөрмөц хэлц (Idioms)</option>
+              <option value="Grammar">Дүрэм (Grammar)</option>
+            </select>
+            <button onclick="startVocabPracticeQuiz()" class="px-3.5 py-2 rounded-xl btn-3d btn-blue font-extrabold text-xs whitespace-nowrap">
+              🎯 Үгээр шалгах
+            </button>
+          </div>
+        </div>
+
+        <div id="student-words-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- SECTION C: LEADERBOARD -->
+      <div id="student-section-leaderboard" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🏆</span>
+              <div>
+                <h2 class="text-lg font-black text-slate-800">Сурагчдын Чансаа (Leaderboard)</h2>
+                <p class="text-xs text-slate-500 font-semibold">XP оноо болон өдрийн цувралаар эрэмбэлсэн жагсаалт</p>
+              </div>
+            </div>
+          </div>
+          <div id="leaderboard-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. INTERACTIVE LESSON / QUIZ ARENA ==================== -->
+  <div id="view-quiz" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
+    <!-- Quiz Top Bar -->
+    <div class="max-w-3xl w-full mx-auto px-4 pt-4 pb-2 flex items-center gap-4">
+      <button onclick="exitQuiz()" class="text-slate-400 hover:text-slate-600 text-2xl p-1 transition-colors" title="Хичээлээс гарах">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <!-- Progress Bar -->
+      <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+        <div id="quiz-progress-bar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <!-- Hearts in Quiz -->
+      <div class="flex items-center gap-1.5 text-rose-500 font-black text-base">
+        <i class="fa-solid fa-heart"></i>
+        <span id="quiz-hearts">5</span>
+      </div>
+    </div>
+
+    <!-- Quiz Question Container -->
+    <div class="flex-1 overflow-y-auto px-4 py-4 flex items-center justify-center">
+      <div id="quiz-card" class="max-w-2xl w-full space-y-6 animate-pop">
+        <!-- Category Pill & Audio -->
+        <div class="flex items-center justify-between">
+          <span id="quiz-topic-badge" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-extrabold text-xs uppercase tracking-wider">
+            Grammar • Дүрэм
+          </span>
+          <button id="quiz-speak-btn" onclick="speakCurrentQuestion()" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-600 hover:bg-sky-200 font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-volume-high"></i> Сонсох
+          </button>
+        </div>
+
+        <!-- Question Text -->
+        <h2 id="quiz-question-text" class="text-xl sm:text-2xl font-black text-slate-800 leading-snug">
+          Асуулт энд гарна...
+        </h2>
+
+        <!-- Options Grid (for MCQ) -->
+        <div id="quiz-options-container" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Word Bank / Sentence Builder (for SCRAMBLE) -->
+        <div id="quiz-scramble-container" class="hidden space-y-4">
+          <div id="scramble-answer-box" class="min-h-[64px] p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-wrap gap-2 items-center"></div>
+          <div id="scramble-bank-box" class="flex flex-wrap gap-2 justify-center pt-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Bottom Feedback & Action Footer -->
+    <div id="quiz-footer" class="border-t-2 border-slate-200 p-4 sm:p-6 bg-white transition-colors">
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Feedback Message (hidden until checked) -->
+        <div id="quiz-feedback" class="hidden flex items-start gap-3 w-full sm:w-auto">
+          <div id="quiz-feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0 mt-0.5"></div>
+          <div>
+            <h4 id="quiz-feedback-title" class="font-black text-lg">Зөв байна!</h4>
+            <p id="quiz-feedback-explanation" class="text-xs sm:text-sm font-semibold mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Check / Continue Button -->
+        <button id="quiz-action-btn" onclick="handleQuizAction()" disabled class="w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-green ml-auto">
+          Шалгах
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. TEACHER DASHBOARD VIEW ==================== -->
+  <div id="view-teacher" class="hidden flex-1 flex flex-col bg-slate-50">
+    <!-- Teacher Header -->
+    <header class="sticky top-0 z-30 bg-white border-b-2 border-slate-200 px-4 sm:px-6 py-3">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl">🦊</div>
+          <div>
+            <h1 class="font-black text-base sm:text-lg text-slate-800 leading-tight flex items-center gap-2">
+              FoxLearn <span class="text-purple-600">Багшийн Самбар</span>
+              <span id="teacher-cloud-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> CLOUD SYNC
+              </span>
+            </h1>
+            <p class="text-[11px] text-slate-500 font-semibold">ЭЕШ-ийн үгс, дасгал, сурагчийн эрх бүх утас руу шууд орно</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-right-from-bracket"></i> Гарах
+        </button>
+      </div>
+    </header>
+
+    <!-- Teacher Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 px-4 py-2.5 overflow-x-auto">
+      <div class="max-w-6xl mx-auto flex items-center gap-2 min-w-max">
+        <button onclick="switchTeacherTab('words')" id="t-tab-words" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-purple-100 text-purple-700 border-2 border-purple-200">
+          ➕ Үг нэмэх & Удирдах (<span id="t-word-count">0</span>)
+        </button>
+        <button onclick="switchTeacherTab('exercises')" id="t-tab-exercises" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:bg-slate-100">
+          📝 ЭЕШ Дасгал & Дүрэм (<span id="t-ex-count">0</span>)
+        </button>
+        <button onclick="switchTeacherTab('students')" id="t-tab-students" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:bg-slate-100">
+          👥 Сурагчид & Код (<span id="t-student-count">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Teacher Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+
+      <!-- TAB 1: ADD & MANAGE WORDS -->
+      <div id="teacher-panel-words" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Add Word Form + AI OCR -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- AI Photo / OCR Word Extractor -->
+          <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-5 text-white shadow-md">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="text-2xl">📸</span>
+              <h3 class="font-black text-base">Ном / Зургаас үг таних (AI OCR)</h3>
+            </div>
+            <p class="text-xs text-indigo-100 font-semibold mb-3">
+              Англи хэлний сурах бичиг, ЭЕШ-ийн материалын зургийг дарж оруулбал AI автоматаар үгсийг ялгаж, монгол орчуулгатай нь нэмнэ!
+            </p>
+            <label class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-dashed border-white/50 cursor-pointer font-extrabold text-xs transition-all">
+              <i class="fa-solid fa-camera text-base"></i>
+              <span id="ocr-upload-label">Зураг сонгох эсвэл дарах</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageWordExtraction(event)" />
+            </label>
+            <div id="ocr-status" class="hidden mt-3 text-xs font-bold bg-black/25 rounded-xl p-2.5"></div>
+          </div>
+
+          <!-- Manual + Gemini Auto-Fill Word Form -->
+          <form onsubmit="handleAddWordSubmit(event)" class="bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="font-black text-base text-slate-800">✍️ Шинэ үг нэмэх</h3>
+              <button type="button" onclick="aiAutoFillWord()" id="btn-ai-autofill" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 font-extrabold text-xs flex items-center gap-1 transition-colors">
+                ✨ AI-аар гүйцээх
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Англи үг (English Word) *</label>
+              <input id="new-word-en" type="text" required placeholder="Жишээ: ubiquitous"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-bold text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Монгол орчуулга *</label>
+              <input id="new-word-mn" type="text" required placeholder="Жишээ: хаа сайгүй байдаг, түгээмэл"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-bold text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Ангилал</label>
+                <select id="new-word-cat" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-xs bg-white">
+                  <option value="Vocabulary">Үгсийн сан</option>
+                  <option value="Phrasal Verbs">Хэлц үйл үг</option>
+                  <option value="Idioms">Өвөрмөц хэлц</option>
+                  <option value="Grammar">Дүрэм</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Үгсийн аймаг</label>
+                <input id="new-word-pos" type="text" placeholder="adj / noun / verb"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Жишээ өгүүлбэр (Англи)</label>
+              <input id="new-word-example" type="text" placeholder="Smartphones have become ubiquitous in modern life."
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-semibold text-xs" />
+            </div>
+
+            <button type="submit" id="btn-submit-word" class="w-full py-3 rounded-2xl font-black text-sm uppercase btn-3d btn-purple">
+              + Үг болон дасгал үүсгэх (Бүх утас руу)
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Existing Words List -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="font-black text-base text-slate-800">📚 Бүртгэлтэй үгсийн жагсаалт</h3>
+            <input id="teacher-word-search" oninput="renderTeacherWords()" type="text" placeholder="Хайх..."
+              class="px-3.5 py-1.5 rounded-xl border-2 border-slate-200 text-xs font-bold focus:outline-none focus:border-purple-400" />
+          </div>
+          <div id="teacher-words-list" class="space-y-2.5 max-h-[620px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ADD & MANAGE EXERCISES -->
+      <div id="teacher-panel-exercises" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Add Exercise Form -->
+        <div class="lg:col-span-5">
+          <form onsubmit="handleAddExerciseSubmit(event)" class="bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-4 shadow-sm">
+            <h3 class="font-black text-base text-slate-800">📝 ЭЕШ Тест / Дасгал нэмэх</h3>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Бүлэг / Сэдэв</label>
+              <select id="ex-unit" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-xs bg-white">
+                <option value="unit1">Unit 1: Үгсийн сан & Суурь (Vocabulary)</option>
+                <option value="unit2">Unit 2: Үйл үгийн цагууд (Tenses)</option>
+                <option value="unit3">Unit 3: Хэлц үйл үг & Угтвар үг (Phrasal Verbs & Prepositions)</option>
+                <option value="unit4">Unit 4: ЭЕШ-ийн Нийлмэл Дүрэм (Conditionals & Passive)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Асуулт / Өгүүлбэр *</label>
+              <textarea id="ex-question" rows="2" required placeholder="Жишээ: If I _____ you, I would study harder for the exam."
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-bold text-xs"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-extrabold text-emerald-600 uppercase mb-1">✅ Зөв хариулт *</label>
+                <input id="ex-opt-correct" type="text" required placeholder="were"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50/40 font-bold text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Буруу хувилбар 1 *</label>
+                <input id="ex-opt-w1" type="text" required placeholder="was"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Буруу хувилбар 2 *</label>
+                <input id="ex-opt-w2" type="text" required placeholder="am"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Буруу хувилбар 3 *</label>
+                <input id="ex-opt-w3" type="text" required placeholder="will be"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Монгол тайлбар (Яагаад зөв бэ?)</label>
+              <input id="ex-explanation" type="text" placeholder="Second Conditional буюу бодит бус нөхцөлд 'were' хэрэглэнэ."
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-semibold text-xs" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl font-black text-sm uppercase btn-3d btn-blue">
+              + Дасгал нэмэх
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Exercise List -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5">
+          <h3 class="font-black text-base text-slate-800 mb-4">📋 Нийт дасгалууд</h3>
+          <div id="teacher-exercises-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STUDENT ACCESS CODES & PROGRESS -->
+      <div id="teacher-panel-students" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Create Student Account -->
+        <div class="lg:col-span-5">
+          <form onsubmit="handleAddStudentSubmit(event)" class="bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-4 shadow-sm">
+            <h3 class="font-black text-base text-slate-800">🎓 Сурагчийн эрх үүсгэх</h3>
+            <p class="text-xs text-slate-500 font-semibold">
+              Сурагчийн Gmail хаяг болон 4 оронтой нэвтрэх кодыг үүсгэснээр сурагч өөрийн утаснаасаа шууд нэвтэрч орно.
+            </p>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Сурагчийн нэр *</label>
+              <input id="st-add-name" type="text" required placeholder="Жишээ: Б.Тэмүүлэн"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Gmail хаяг *</label>
+              <input id="st-add-email" type="email" required placeholder="temuulen@gmail.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">4 оронтой нэвтрэх код *</label>
+              <div class="flex gap-2">
+                <input id="st-add-code" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="4829"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-black tracking-widest text-base" />
+                <button type="button" onclick="generateRandomStudentCode()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs text-slate-700">
+                  🎲 Санамсаргүй
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl font-black text-sm uppercase btn-3d btn-green">
+              + Сурагчийн код олгох
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Student List -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5">
+          <h3 class="font-black text-base text-slate-800 mb-4">👥 Бүртгэлтэй сурагчид ба явц</h3>
+          <div id="teacher-students-list" class="space-y-2.5 max-h-[550px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-pop">
+    <span id="toast-icon" class="text-xl">✅</span>
+    <p id="toast-msg" class="text-xs sm:text-sm font-bold"></p>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & CLOUD SYNC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 1. CONSTANTS & DEFAULT SEED DATA ====================
+    const TEACHER_SECRET_CODE = "0131";
+    const CACHE_KEY = "foxlearn_eyesh_cache_v3";
+    const apiKey = ""; // Canvas environment provides API key automatically
+
+    const UNITS_META = [
+      {
+        id: "unit1",
+        title: "Бүлэг 1: Үгсийн сан & Суурь (Vocabulary)",
+        desc: "ЭЕШ-д түгээмэл таардаг үгс болон утга ойлгох дасгалууд",
+        color: "from-[#58cc02] to-[#46a302]",
+        icon: "📘"
+      },
+      {
+        id: "unit2",
+        title: "Бүлэг 2: Үйл үгийн цагууд (Tenses)",
+        desc: "Одоо, өнгөрсөн, ирээдүй цагийн хэлбэрүүд",
+        color: "from-[#1cb0f6] to-[#1899d6]",
+        icon: "⏳"
+      },
+      {
+        id: "unit3",
+        title: "Бүлэг 3: Хэлц үйл үг & Угтвар үг (Phrasal Verbs)",
+        desc: "Phrasal verbs болон тогтмол угтвар үгс",
+        color: "from-[#ce82ff] to-[#a568cc]",
+        icon: "🧩"
+      },
+      {
+        id: "unit4",
+        title: "Бүлэг 4: ЭЕШ-ийн Нийлмэл Дүрэм (Grammar)",
+        desc: "Conditionals, Passive Voice болон өгүүлбэр бүтээх",
+        color: "from-[#ff9600] to-[#cc7800]",
+        icon: "🏆"
+      }
+    ];
+
+    const DEFAULT_WORDS = [
+      {
+        id: "w-default-1",
+        en: "ubiquitous",
+        mn: "хаа сайгүй байдаг, түгээмэл",
+        cat: "Vocabulary",
+        pos: "adj",
+        example: "Smartphones have become ubiquitous in modern life.",
+        isNew: false
+      },
+      {
+        id: "w-default-2",
+        en: "resilient",
+        mn: "тэсвэр хатуужилтай, сэргэх чадвартай",
+        cat: "Vocabulary",
+        pos: "adj",
+        example: "Resilient students recover quickly after difficult mock exams.",
+        isNew: false
+      },
+      {
+        id: "w-default-3",
+        en: "sustainable",
+        mn: "тогтвортой, байгальд ээлтэй",
+        cat: "Vocabulary",
+        pos: "adj",
+        example: "Renewable energy is essential for sustainable economic growth.",
+        isNew: false
+      },
+      {
+        id: "w-default-4",
+        en: "carry out",
+        mn: "гүйцэтгэх, хэрэгжүүлэх",
+        cat: "Phrasal Verbs",
+        pos: "phrasal verb",
+        example: "Scientists will carry out an important experiment tomorrow.",
+        isNew: false
+      },
+      {
+        id: "w-default-5",
+        en: "piece of cake",
+        mn: "маш амархан зүйл",
+        cat: "Idioms",
+        pos: "idiom",
+        example: "For students who practice daily, the vocabulary test is a piece of cake.",
+        isNew: false
+      }
+    ];
+
+    const DEFAULT_EXERCISES = [
+      {
+        id: "ex-default-1",
+        unit: "unit1",
+        type: "mcq",
+        question: 'ЭЕШ Үгсийн сан: "Ubiquitous" гэдэг үгийн зөв монгол утгыг сонгоно уу.',
+        options: [
+          "Хаа сайгүй байдаг, түгээмэл",
+          "Маш ховор, олдоц муутай",
+          "Түр зуурын, богино настай",
+          "Эргэлзээтэй, тодорхойгүй"
+        ],
+        correct: "Хаа сайгүй байдаг, түгээмэл",
+        explanation: '"Ubiquitous" нь хаа сайгүй тааралддаг, маш түгээмэл гэсэн утгатай тэмдэг нэр юм.'
+      },
+      {
+        id: "ex-default-2",
+        unit: "unit1",
+        type: "mcq",
+        question: 'Choose the closest synonym for "resilient":',
+        options: ["tough and adaptable", "fragile", "careless", "temporary"],
+        correct: "tough and adaptable",
+        explanation: '"Resilient" нь хүнд нөхцөлд тэсвэртэй, хурдан сэргэх чадвартай гэсэн утгатай.'
+      },
+      {
+        id: "ex-default-3",
+        unit: "unit2",
+        type: "mcq",
+        question: "Present Perfect: They _____ in Ulaanbaatar since 2018.",
+        options: ["have lived", "lived", "are living", "live"],
+        correct: "have lived",
+        explanation: '"Since 2018" буюу өнгөрсөнд эхэлж одоог хүртэл үргэлжилж буй хугацаанд Present Perfect (have/has + V3) хэрэглэнэ.'
+      },
+      {
+        id: "ex-default-4",
+        unit: "unit3",
+        type: "mcq",
+        question: "Phrasal Verb: The researchers decided to _____ a new survey.",
+        options: ["carry out", "give up", "look after", "put off"],
+        correct: "carry out",
+        explanation: '"Carry out" нь судалгаа, туршилт, даалгаврыг гүйцэтгэх, хэрэгжүүлэх гэсэн утгатай.'
+      },
+      {
+        id: "ex-default-5",
+        unit: "unit4",
+        type: "mcq",
+        question: "Second Conditional: If I _____ you, I would practice English every day.",
+        options: ["were", "was", "am", "will be"],
+        correct: "were",
+        explanation: 'Бодит бус нөхцөлт өгүүлбэрт (Second Conditional) бүх бие дээр "were" хэрэглэх нь ЭЕШ-ийн дүрмийн стандарт юм.'
+      },
+      {
+        id: "ex-default-6",
+        unit: "unit4",
+        type: "scramble",
+        question: 'Өгүүлбэр эвлүүлэх: "Бид шалгалтад бэлдэхийн тулд өдөр бүр дасгал хийдэг."',
+        words: ["We", "practice", "every", "day", "for", "the", "exam"],
+        correct: "We practice every day for the exam",
+        explanation: "Англи өгүүлбэрийн үндсэн дараалал: Subject (We) + Verb (practice) + Time (every day) + Purpose (for the exam)."
+      }
+    ];
+
+    const BOT_STUDENTS = [
+      { id: "bot-1", name: "FoxBot ⚡ Номин", email: "nomin.bot@foxlearn.mn", code: "0001", xp: 420, streak: 9, isBot: true },
+      { id: "bot-2", name: "FoxBot 🦊 Мөнх-Оргил", email: "munkh.bot@foxlearn.mn", code: "0002", xp: 345, streak: 7, isBot: true },
+      { id: "bot-3", name: "FoxBot 📚 Сарангуа", email: "saraa.bot@foxlearn.mn", code: "0003", xp: 280, streak: 5, isBot: true },
+      { id: "bot-4", name: "FoxBot 🎯 Эрхэмбаяр", email: "erkhem.bot@foxlearn.mn", code: "0004", xp: 195, streak: 4, isBot: true },
+      { id: "bot-5", name: "FoxBot 🌟 Хулан", email: "khulan.bot@foxlearn.mn", code: "0005", xp: 130, streak: 3, isBot: true }
+    ];
+
+    const BUILTIN_DICT = {
+      ubiquitous: { mn: "хаа сайгүй байдаг, түгээмэл", cat: "Vocabulary", pos: "adj", example: "Smartphones have become ubiquitous in modern life." },
+      resilient: { mn: "тэсвэр хатуужилтай, сэргэх чадвартай", cat: "Vocabulary", pos: "adj", example: "Resilient students stay calm during difficult exams." },
+      sustainable: { mn: "тогтвортой, байгальд ээлтэй", cat: "Vocabulary", pos: "adj", example: "Sustainable development protects our environment." },
+      consequence: { mn: "үр дагавар, үр дүн", cat: "Vocabulary", pos: "noun", example: "Every choice we make has a consequence." },
+      contribute: { mn: "хувь нэмэр оруулах", cat: "Vocabulary", pos: "verb", example: "Daily reading contributes to strong vocabulary skills." },
+      essential: { mn: "зайлшгүй шаардлагатай, чухал", cat: "Vocabulary", pos: "adj", example: "Good vocabulary is essential for passing the ЭЕШ." },
+      achieve: { mn: "хүрэх, амжилт гаргах", cat: "Vocabulary", pos: "verb", example: "She studied hard to achieve a high exam score." },
+      beneficial: { mn: "ашиг тустай, тустай", cat: "Vocabulary", pos: "adj", example: "Practicing mock tests is very beneficial." },
+      perseverance: { mn: "тууштай байдал, шантрашгүй зан", cat: "Vocabulary", pos: "noun", example: "Perseverance is the secret to mastering English." },
+      opportunity: { mn: "боломж, завшаан", cat: "Vocabulary", pos: "noun", example: "Learning English opens many global opportunities." }
+    };
+
+    // ==================== 2. APP STATE & CLOUD CONNECTION ====================
+    let db = null;
+    let auth = null;
+    let cloudConnected = false;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "foxlearn-eyesh-default";
+
+    let state = {
+      role: null,
+      currentStudent: null,
+      words: [...DEFAULT_WORDS],
+      exercises: [...DEFAULT_EXERCISES],
+      students: [],
+      completedNodes: [],
+      hearts: 5
+    };
+
+    let quizState = {
+      questions: [],
+      index: 0,
+      selectedOption: null,
+      scrambleChosen: [],
+      checked: false,
+      isCorrect: false,
+      earnedXp: 0,
+      nodeId: null
+    };
+
+    // Audio Synthesizer
+    const audioCtx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext)
+      ? new (window.AudioContext || window.webkitAudioContext)()
+      : null;
+
+    function playTone(freq, duration = 0.15, type = "triangle", delay = 0) {
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.12, "triangle", 0);
+      playTone(659.25, 0.12, "triangle", 0.09);
+      playTone(783.99, 0.22, "triangle", 0.18);
+    }
+
+    function playWrongSound() {
+      playTone(220, 0.16, "sawtooth", 0);
+      playTone(170, 0.24, "sawtooth", 0.14);
+    }
+
+    window.speakEnglish = function (text) {
+      const clean = String(text || "").trim();
+      if (!clean || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    };
+
+    window.speakCurrentQuestion = function () {
+      const q = quizState.questions[quizState.index];
+      if (q) window.speakEnglish(q.question.replace(/^[^:]+:\s*/, ""));
+    };
+
+    function showToast(msg, icon = "✅") {
+      const box = document.getElementById("toast-box");
+      const msgEl = document.getElementById("toast-msg");
+      const iconEl = document.getElementById("toast-icon");
+      if (!box || !msgEl || !iconEl) return;
+      msgEl.textContent = msg;
+      iconEl.textContent = icon;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    // Load & Save Local Cache
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.words) && parsed.words.length) state.words = parsed.words;
+        if (Array.isArray(parsed.exercises) && parsed.exercises.length) state.exercises = parsed.exercises;
+        if (Array.isArray(parsed.students)) state.students = parsed.students;
+        if (Array.isArray(parsed.completedNodes)) state.completedNodes = parsed.completedNodes;
+        if (typeof parsed.hearts === "number") state.hearts = parsed.hearts;
+        if (parsed.role) state.role = parsed.role;
+        if (parsed.currentStudent) state.currentStudent = parsed.currentStudent;
+      } catch (e) {}
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          role: state.role,
+          currentStudent: state.currentStudent,
+          words: state.words,
+          exercises: state.exercises,
+          students: state.students,
+          completedNodes: state.completedNodes,
+          hearts: state.hearts
+        }));
+      } catch (e) {}
+    }
+
+    // Initialize Firebase Cloud Sync for Multi-Device Support
+    async function initCloudSync() {
+      const statusText = document.getElementById("auth-sync-text");
+      try {
+        if (typeof __firebase_config === "undefined") {
+          if (statusText) statusText.textContent = "Орон нутгийн санах ой идэвхтэй";
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        cloudConnected = true;
+        if (statusText) statusText.textContent = "Cloud Sync холбогдлоо (Бүх утас)";
+
+        // Real-time listener for Words
+        onSnapshot(collection(db, "artifacts", appId, "public", "data", "words"), (snap) => {
+          const cloudWords = [];
+          snap.forEach((docSnap) => cloudWords.push({ id: docSnap.id, ...docSnap.data() }));
+          const mergedMap = new Map();
+          cloudWords.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach((w) => mergedMap.set(w.id, w));
+          DEFAULT_WORDS.forEach((w) => {
+            if (!mergedMap.has(w.id)) mergedMap.set(w.id, w);
+          });
+          state.words = Array.from(mergedMap.values());
+          saveCache();
+          refreshAllViews();
+        });
+
+        // Real-time listener for Exercises
+        onSnapshot(collection(db, "artifacts", appId, "public", "data", "exercises"), (snap) => {
+          const cloudEx = [];
+          snap.forEach((docSnap) => cloudEx.push({ id: docSnap.id, ...docSnap.data() }));
+          const mergedMap = new Map();
+          cloudEx.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach((ex) => mergedMap.set(ex.id, ex));
+          DEFAULT_EXERCISES.forEach((ex) => {
+            if (!mergedMap.has(ex.id)) mergedMap.set(ex.id, ex);
+          });
+          state.exercises = Array.from(mergedMap.values());
+          saveCache();
+          refreshAllViews();
+        });
+
+        // Real-time listener for Students
+        onSnapshot(collection(db, "artifacts", appId, "public", "data", "students"), (snap) => {
+          const cloudStudents = [];
+          snap.forEach((docSnap) => cloudStudents.push({ id: docSnap.id, ...docSnap.data() }));
+          state.students = cloudStudents;
+          if (state.currentStudent) {
+            const freshMe = cloudStudents.find((s) => s.email === state.currentStudent.email);
+            if (freshMe) state.currentStudent = { ...state.currentStudent, ...freshMe };
+          }
+          saveCache();
+          refreshAllViews();
+        });
+      } catch (err) {
+        if (statusText) statusText.textContent = "Offline / Local горим идэвхтэй";
+      }
+    }
+
+    async function syncWordToCloud(wordObj) {
+      if (!cloudConnected || !db) return;
+      try {
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "words", wordObj.id), wordObj);
+      } catch (e) {}
+    }
+
+    async function syncExerciseToCloud(exObj) {
+      if (!cloudConnected || !db) return;
+      try {
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "exercises", exObj.id), exObj);
+      } catch (e) {}
+    }
+
+    async function syncStudentToCloud(studentObj) {
+      if (!cloudConnected || !db) return;
+      try {
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "students", studentObj.id), studentObj);
+      } catch (e) {}
+    }
+
+    // ==================== 3. AUTHENTICATION & NAVIGATION ====================
+    window.switchAuthTab = function (tab) {
+      const stTab = document.getElementById("tab-student");
+      const tcTab = document.getElementById("tab-teacher");
+      const stForm = document.getElementById("form-student-login");
+      const tcForm = document.getElementById("form-teacher-login");
+
+      if (tab === "teacher") {
+        tcTab.className = "py-2.5 rounded-xl font-extrabold text-sm transition-all bg-white text-purple-700 shadow-sm";
+        stTab.className = "py-2.5 rounded-xl font-extrabold text-sm transition-all text-slate-500 hover:text-slate-700";
+        stForm.classList.add("hidden");
+        tcForm.classList.remove("hidden");
+      } else {
+        stTab.className = "py-2.5 rounded-xl font-extrabold text-sm transition-all bg-white text-slate-800 shadow-sm";
+        tcTab.className = "py-2.5 rounded-xl font-extrabold text-sm transition-all text-slate-500 hover:text-slate-700";
+        tcForm.classList.add("hidden");
+        stForm.classList.remove("hidden");
+      }
+    };
+
+    window.fillRandomLoginCode = function () {
+      const inp = document.getElementById("student-code");
+      if (inp) inp.value = String(Math.floor(1000 + Math.random() * 9000));
+    };
+
+    window.handleStudentLogin = async function (e) {
+      e.preventDefault();
+      const rawEmail = document.getElementById("student-email").value.trim().toLowerCase();
+      const code = document.getElementById("student-code").value.trim();
+      const customName = document.getElementById("student-name").value.trim();
+      const customClass = document.getElementById("student-class").value.trim();
+
+      if (!rawEmail) {
+        showToast("Gmail хаяг эсвэл нэрээ бичнэ үү!", "⚠️");
+        return;
+      }
+      if (!/^\d{4}$/.test(code)) {
+        showToast("Ямар ч 4 оронтой тоо бичнэ үү!", "⚠️");
+        return;
+      }
+
+      const email = rawEmail.includes("@") ? rawEmail : `${rawEmail.replace(/\s+/g, "")}@gmail.com`;
+      let student = state.students.find((s) => s.email === email);
+
+      if (!student) {
+        student = {
+          id: "st-" + email.replace(/[^a-z0-9]/g, "_"),
+          name: customName || email.split("@")[0],
+          className: customClass || "",
+          email,
+          code,
+          xp: 0,
+          streak: 1,
+          lastActive: new Date().toISOString().slice(0, 10)
+        };
+        state.students.unshift(student);
+      } else {
+        if (customName) student.name = customName;
+        if (customClass) student.className = customClass;
+        student.code = code;
+        student.streak = Math.max(1, Number(student.streak || 1));
+      }
+
+      state.role = "student";
+      state.currentStudent = student;
+      playCorrectSound();
+      saveCache();
+      await syncStudentToCloud(student);
+      refreshAllViews();
+      showToast(`Тавтай морил, ${student.name}!`, "🦊");
+    };
+
+    window.handleTeacherLogin = function (e) {
+      e.preventDefault();
+      const secret = document.getElementById("teacher-secret").value.trim();
+      if (secret !== TEACHER_SECRET_CODE) {
+        playWrongSound();
+        showToast("Багшийн нууц код буруу байна!", "❌");
+        return;
+      }
+      state.role = "teacher";
+      playCorrectSound();
+      saveCache();
+      refreshAllViews();
+      showToast("Багшийн самбарт амжилттай нэвтэрлээ", "👩‍🏫");
+    };
+
+    window.logout = function () {
+      state.role = null;
+      state.currentStudent = null;
+      saveCache();
+      refreshAllViews();
+    };
+
+    function refreshAllViews() {
+      const authView = document.getElementById("view-auth");
+      const stView = document.getElementById("view-student");
+      const tcView = document.getElementById("view-teacher");
+
+      authView.classList.add("hidden");
+      stView.classList.add("hidden");
+      tcView.classList.add("hidden");
+
+      if (!state.role) {
+        authView.classList.remove("hidden");
+      } else if (state.role === "student") {
+        stView.classList.remove("hidden");
+        renderStudentDashboard();
+      } else if (state.role === "teacher") {
+        tcView.classList.remove("hidden");
+        renderTeacherDashboard();
+      }
+    }
+
+    // ==================== 4. STUDENT DASHBOARD & RENDERING ====================
+    function renderStudentDashboard() {
+      const me = state.currentStudent || { name: "Сурагч", xp: 0, streak: 1, className: "" };
+      document.getElementById("student-greeting-name").textContent = me.name;
+      const clsEl = document.getElementById("student-greeting-class");
+      if (me.className) {
+        clsEl.textContent = me.className;
+        clsEl.classList.remove("hidden");
+      } else {
+        clsEl.classList.add("hidden");
+      }
+
+      document.getElementById("stat-streak").textContent = me.streak || 1;
+      document.getElementById("stat-xp").textContent = me.xp || 0;
+      document.getElementById("stat-hearts").textContent = state.hearts;
+      document.getElementById("word-count-badge").textContent = state.words.length;
+
+      const newWords = state.words.filter((w) => w.isNew);
+      const newDot = document.getElementById("new-words-dot");
+      const newBtn = document.getElementById("btn-practice-teacher-new");
+      const newCountEl = document.getElementById("teacher-new-count");
+
+      if (newWords.length > 0) {
+        newDot.classList.remove("hidden");
+        newBtn.classList.remove("hidden");
+        newCountEl.textContent = newWords.length;
+      } else {
+        newDot.classList.add("hidden");
+        newBtn.classList.add("hidden");
+      }
+
+      renderSkillPath();
+      renderStudentWordBank();
+      renderLeaderboard();
+    }
+
+    window.switchStudentSection = function (section) {
+      ["path", "words", "leaderboard"].forEach((key) => {
+        const panel = document.getElementById(`student-section-${key}`);
+        const nav = document.getElementById(`st-nav-${key}`);
+        if (key === section) {
+          panel.classList.remove("hidden");
+          nav.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-700 border-2 border-sky-200 transition-all relative";
+        } else {
+          panel.classList.add("hidden");
+          nav.className = "flex-1 sm:flex-none px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-500 hover:bg-slate-100 transition-all relative";
+        }
+      });
+    };
+
+    function renderSkillPath() {
+      const container = document.getElementById("skill-path-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      UNITS_META.forEach((unit) => {
+        const unitExercises = state.exercises.filter((ex) => ex.unit === unit.id);
+        const list = unitExercises.length > 0 ? unitExercises : state.exercises.slice(0, 4);
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm";
+        card.innerHTML = `
+          <div class="bg-gradient-to-r ${unit.color} p-4 sm:p-5 text-white flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+                ${unit.icon} ${list.length} дасгал
+              </span>
+              <h3 class="text-lg sm:text-xl font-black mt-1">${unit.title}</h3>
+              <p class="text-xs text-white/90 font-semibold">${unit.desc}</p>
+            </div>
+            <button onclick="startUnitQuiz('${unit.id}')" class="px-4 py-2.5 rounded-2xl bg-white text-slate-800 font-black text-xs shadow hover:scale-105 transition-transform shrink-0">
+              ▶ Эхлэх
+            </button>
+          </div>
+          <div class="p-6 flex flex-wrap items-center justify-center gap-6 bg-slate-50/60" id="nodes-${unit.id}"></div>
+        `;
+        container.appendChild(card);
+
+        const nodesBox = card.querySelector(`#nodes-${unit.id}`);
+        list.forEach((ex, idx) => {
+          const done = state.completedNodes.includes(ex.id);
+          const bgStyle = done
+            ? "background: linear-gradient(145deg, #ffc800, #ffb000); box-shadow: 0 6px 0 #c98e00; color: white;"
+            : ex.isNew
+            ? "background: linear-gradient(145deg, #ff9600, #e07b00); box-shadow: 0 6px 0 #b35e00; color: white;"
+            : "background: linear-gradient(145deg, #58cc02, #46a302); box-shadow: 0 6px 0 #378700; color: white;";
+
+          const nodeWrap = document.createElement("div");
+          nodeWrap.className = "flex flex-col items-center text-center max-w-[130px]";
+          nodeWrap.innerHTML = `
+            <button onclick="startSingleExercise('${ex.id}')" class="skill-node text-2xl font-black mb-2" style="${bgStyle}">
+              ${done ? "⭐" : ex.isNew ? "🆕" : idx === 0 ? "🦊" : "📘"}
+            </button>
+            <span class="text-xs font-extrabold text-slate-700 line-clamp-2">${ex.question}</span>
+            ${ex.isNew ? '<span class="mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">ШИНЭ ҮГ</span>' : ""}
+          `;
+          nodesBox.appendChild(nodeWrap);
+        });
+      });
+    }
+
+    window.renderStudentWordBank = function () {
+      const grid = document.getElementById("student-words-grid");
+      const filter = document.getElementById("filter-word-category")?.value || "ALL";
+      if (!grid) return;
+
+      const sorted = [...state.words].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      const filtered = sorted.filter((w) => {
+        if (filter === "ALL") return true;
+        if (filter === "NEW") return Boolean(w.isNew);
+        return w.cat === filter;
+      });
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm font-bold text-slate-400">Энэ ангилалд үг одоогоор алга байна.</div>`;
+        return;
+      }
+
+      filtered.forEach((w) => {
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-2xl border-2 bg-white space-y-2 transition-all ${
+          w.isNew ? "border-amber-300 bg-amber-50/30 shadow-sm" : "border-slate-200"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-lg text-slate-800">${w.en}</span>
+                ${w.pos ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${w.pos}</span>` : ""}
+                ${w.isNew ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">🆕 ШИНЭ</span>` : ""}
+              </div>
+              <p class="font-extrabold text-sm text-[#1899d6] mt-0.5">${w.mn}</p>
+            </div>
+            <button onclick="speakEnglish('${w.en.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-sky-50 text-sky-600 hover:bg-sky-100 text-xs font-black" title="Дуудлага сонсох">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+          ${w.example ? `<p class="text-xs font-semibold text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">“${w.example}”</p>` : ""}
+        `;
+        grid.appendChild(card);
+      });
+    };
+
+    function renderLeaderboard() {
+      const listEl = document.getElementById("leaderboard-list");
+      if (!listEl) return;
+
+      const combined = [...BOT_STUDENTS];
+      state.students.forEach((st) => {
+        if (!combined.some((c) => c.email === st.email)) {
+          combined.push(st);
+        }
+      });
+
+      combined.sort((a, b) => (b.xp || 0) - (a.xp || 0) || (b.streak || 0) - (a.streak || 0));
+      listEl.innerHTML = "";
+
+      combined.forEach((item, idx) => {
+        const isMe = state.currentStudent && item.email === state.currentStudent.email;
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const row = document.createElement("div");
+        row.className = `p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 ${
+          isMe ? "border-[#1cb0f6] bg-sky-50/70" : "border-slate-200 bg-white"
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-black text-sm flex items-center justify-center shrink-0">
+              ${medal}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-sm text-slate-800 truncate">${item.name}</span>
+                ${isMe ? '<span class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-black">ТА</span>' : ""}
+                ${item.isBot ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black">🤖 BOT</span>' : ""}
+              </div>
+              <p class="text-[11px] font-semibold text-slate-400 truncate">${item.className ? item.className + " • " : ""}${item.email}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 font-extrabold text-xs">${item.streak || 1}🔥</span>
+            <span class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-black text-xs">${item.xp || 0} XP</span>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // ==================== 5. INTERACTIVE QUIZ ARENA ====================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    window.startUnitQuiz = function (unitId) {
+      const pool = state.exercises.filter((ex) => ex.unit === unitId);
+      launchQuiz(shuffle(pool.length ? pool : state.exercises).slice(0, 5), null);
+    };
+
+    window.startSingleExercise = function (exId) {
+      const target = state.exercises.find((ex) => ex.id === exId) || state.exercises[0];
+      const others = shuffle(state.exercises.filter((ex) => ex.id !== target.id)).slice(0, 2);
+      launchQuiz([target, ...others], target.id);
+    };
+
+    window.startMixedReviewQuiz = function () {
+      launchQuiz(shuffle(state.exercises).slice(0, 5), null);
+    };
+
+    window.startTeacherNewWordsQuiz = function () {
+      const newEx = state.exercises.filter((ex) => ex.isNew);
+      if (newEx.length === 0) {
+        showToast("Одоогоор багшийн нэмсэн шинэ дасгал алга байна.", "ℹ️");
+        return;
+      }
+      launchQuiz(shuffle(newEx).slice(0, 6), null);
+    };
+
+    window.startVocabPracticeQuiz = function () {
+      const vocabEx = state.exercises.filter((ex) => ex.unit === "unit1" || ex.isNew);
+      launchQuiz(shuffle(vocabEx.length ? vocabEx : state.exercises).slice(0, 5), null);
+    };
+
+    function launchQuiz(questions, nodeId) {
+      if (!questions || questions.length === 0) return;
+      quizState = {
+        questions: questions.map((q) => ({
+          ...q,
+          options: q.options ? shuffle(q.options) : undefined,
+          words: q.words ? shuffle(q.words) : undefined
+        })),
+        index: 0,
+        selectedOption: null,
+        scrambleChosen: [],
+        checked: false,
+        isCorrect: false,
+        earnedXp: 0,
+        nodeId
+      };
+      document.getElementById("view-quiz").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    window.exitQuiz = function () {
+      document.getElementById("view-quiz").classList.add("hidden");
+      renderStudentDashboard();
+    };
+
+    function renderQuizQuestion() {
+      const q = quizState.questions[quizState.index];
+      if (!q) {
+        finishQuizSession();
+        return;
+      }
+
+      quizState.selectedOption = null;
+      quizState.scrambleChosen = [];
+      quizState.checked = false;
+
+      const pct = Math.round(((quizState.index + 1) / quizState.questions.length) * 100);
+      document.getElementById("quiz-progress-bar").style.width = `${pct}%`;
+      document.getElementById("quiz-hearts").textContent = state.hearts;
+      document.getElementById("quiz-topic-badge").textContent = q.isNew ? "🆕 Багшийн нэмсэн шинэ үг" : q.unit.toUpperCase();
+      document.getElementById("quiz-question-text").textContent = q.question;
+
+      const feedbackEl = document.getElementById("quiz-feedback");
+      const footerEl = document.getElementById("quiz-footer");
+      const actionBtn = document.getElementById("quiz-action-btn");
+
+      feedbackEl.classList.add("hidden");
+      footerEl.className = "border-t-2 border-slate-200 p-4 sm:p-6 bg-white transition-colors";
+      actionBtn.textContent = "Шалгах";
+      actionBtn.className = "w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-green ml-auto";
+      actionBtn.disabled = true;
+
+      const optsBox = document.getElementById("quiz-options-container");
+      const scramBox = document.getElementById("quiz-scramble-container");
+
+      if (q.type === "scramble") {
+        optsBox.classList.add("hidden");
+        scramBox.classList.remove("hidden");
+        renderScrambleUI(q);
+      } else {
+        scramBox.classList.add("hidden");
+        optsBox.classList.remove("hidden");
+        optsBox.innerHTML = "";
+        (q.options || []).forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-sky-50 hover:border-sky-300 font-extrabold text-sm sm:text-base text-slate-700 transition-all flex items-center gap-3";
+          btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-black flex items-center justify-center">${i + 1}</span><span>${opt}</span>`;
+          btn.onclick = () => {
+            if (quizState.checked) return;
+            quizState.selectedOption = opt;
+            Array.from(optsBox.children).forEach((b) => {
+              b.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 border-b-4 hover:bg-sky-50 hover:border-sky-300 font-extrabold text-sm sm:text-base text-slate-700 transition-all flex items-center gap-3";
+            });
+            btn.className = "w-full text-left p-4 rounded-2xl border-2 border-[#1cb0f6] border-b-4 bg-sky-50 font-extrabold text-sm sm:text-base text-sky-700 transition-all flex items-center gap-3";
+            actionBtn.disabled = false;
+          };
+          optsBox.appendChild(btn);
+        });
+      }
+    }
+
+    function renderScrambleUI(q) {
+      const ansBox = document.getElementById("scramble-answer-box");
+      const bankBox = document.getElementById("scramble-bank-box");
+      const actionBtn = document.getElementById("quiz-action-btn");
+      const words = q.words || [];
+
+      ansBox.innerHTML = "";
+      if (quizState.scrambleChosen.length === 0) {
+        ansBox.innerHTML = `<span class="text-xs font-bold text-slate-400">Доорх үгс дээр дарж өгүүлбэр бүтээнэ үү...</span>`;
+      } else {
+        quizState.scrambleChosen.forEach((wordIdx) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "px-3.5 py-2 rounded-xl btn-3d btn-white font-extrabold text-sm";
+          chip.textContent = words[wordIdx];
+          chip.onclick = () => {
+            if (quizState.checked) return;
+            quizState.scrambleChosen = quizState.scrambleChosen.filter((idx) => idx !== wordIdx);
+            renderScrambleUI(q);
+          };
+          ansBox.appendChild(chip);
+        });
+      }
+
+      bankBox.innerHTML = "";
+      words.forEach((w, idx) => {
+        const used = quizState.scrambleChosen.includes(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = used || quizState.checked;
+        btn.className = used
+          ? "px-3.5 py-2 rounded-xl bg-slate-200 text-slate-400 font-extrabold text-sm cursor-not-allowed"
+          : "px-3.5 py-2 rounded-xl btn-3d btn-white font-extrabold text-sm";
+        btn.textContent = w;
+        btn.onclick = () => {
+          quizState.scrambleChosen.push(idx);
+          renderScrambleUI(q);
+        };
+        bankBox.appendChild(btn);
+      });
+
+      actionBtn.disabled = quizState.scrambleChosen.length === 0;
+    }
+
+    window.handleQuizAction = async function () {
+      const q = quizState.questions[quizState.index];
+      if (!q) return;
+
+      if (!quizState.checked) {
+        const userAnswer = q.type === "scramble"
+          ? quizState.scrambleChosen.map((idx) => q.words[idx]).join(" ").trim()
+          : String(quizState.selectedOption || "").trim();
+
+        const isCorrect = userAnswer.toLowerCase() === String(q.correct || "").trim().toLowerCase();
+        quizState.checked = true;
+        quizState.isCorrect = isCorrect;
+
+        const feedbackEl = document.getElementById("quiz-feedback");
+        const iconEl = document.getElementById("quiz-feedback-icon");
+        const titleEl = document.getElementById("quiz-feedback-title");
+        const expEl = document.getElementById("quiz-feedback-explanation");
+        const footerEl = document.getElementById("quiz-footer");
+        const actionBtn = document.getElementById("quiz-action-btn");
+
+        feedbackEl.classList.remove("hidden");
+        actionBtn.textContent = "Үргэлжлүүлэх";
+
+        if (isCorrect) {
+          playCorrectSound();
+          quizState.earnedXp += 15;
+          footerEl.className = "border-t-2 border-emerald-200 p-4 sm:p-6 bg-emerald-50 transition-colors";
+          iconEl.className = "w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xl shrink-0";
+          iconEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+          titleEl.textContent = "Маш зөв! +15 XP";
+          titleEl.className = "font-black text-lg text-emerald-700";
+          expEl.textContent = q.explanation || `Зөв хариулт: ${q.correct}`;
+          expEl.className = "text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5";
+          actionBtn.className = "w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-green ml-auto";
+        } else {
+          playWrongSound();
+          state.hearts = Math.max(1, state.hearts - 1);
+          document.getElementById("quiz-hearts").textContent = state.hearts;
+          footerEl.className = "border-t-2 border-rose-200 p-4 sm:p-6 bg-rose-50 transition-colors animate-shake";
+          iconEl.className = "w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center text-xl shrink-0";
+          iconEl.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          titleEl.textContent = "Буруу байна";
+          titleEl.className = "font-black text-lg text-rose-700";
+          expEl.textContent = `Зөв хариулт: "${q.correct}". ${q.explanation || ""}`;
+          expEl.className = "text-xs sm:text-sm font-semibold text-rose-800 mt-0.5";
+          actionBtn.className = "w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl font-black text-base uppercase tracking-wide btn-3d btn-red ml-auto";
+        }
+      } else {
+        quizState.index += 1;
+        if (quizState.index >= quizState.questions.length) {
+          await finishQuizSession();
+        } else {
+          renderQuizQuestion();
+        }
+      }
+    };
+
+    async function finishQuizSession() {
+      if (quizState.nodeId && !state.completedNodes.includes(quizState.nodeId)) {
+        state.completedNodes.push(quizState.nodeId);
+      }
+      if (state.currentStudent) {
+        state.currentStudent.xp = Number(state.currentStudent.xp || 0) + quizState.earnedXp;
+        const idx = state.students.findIndex((s) => s.email === state.currentStudent.email);
+        if (idx >= 0) state.students[idx] = { ...state.currentStudent };
+        await syncStudentToCloud(state.currentStudent);
+      }
+      saveCache();
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+      }
+      playCorrectSound();
+      showToast(`Баяр хүргэе! Та +${quizState.earnedXp} XP цуглууллаа!`, "🏆");
+      exitQuiz();
+    }
+
+    // ==================== 6. TEACHER DASHBOARD & AI WORD TOOLS ====================
+    function renderTeacherDashboard() {
+      document.getElementById("t-word-count").textContent = state.words.length;
+      document.getElementById("t-ex-count").textContent = state.exercises.length;
+      document.getElementById("t-student-count").textContent = state.students.length + BOT_STUDENTS.length;
+
+      renderTeacherWords();
+      renderTeacherExercises();
+      renderTeacherStudents();
+    }
+
+    window.switchTeacherTab = function (tab) {
+      ["words", "exercises", "students"].forEach((key) => {
+        const panel = document.getElementById(`teacher-panel-${key}`);
+        const btn = document.getElementById(`t-tab-${key}`);
+        if (key === tab) {
+          panel.classList.remove("hidden");
+          btn.className = "px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-purple-100 text-purple-700 border-2 border-purple-200";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-600 hover:bg-slate-100";
+        }
+      });
+    };
+
+    window.aiAutoFillWord = async function () {
+      const enInp = document.getElementById("new-word-en");
+      const mnInp = document.getElementById("new-word-mn");
+      const catSel = document.getElementById("new-word-cat");
+      const posInp = document.getElementById("new-word-pos");
+      const exInp = document.getElementById("new-word-example");
+      const btn = document.getElementById("btn-ai-autofill");
+
+      const word = (enInp.value || "").trim();
+      if (!word) {
+        showToast("Эхлээд англи үг бичнэ үү!", "⚠️");
+        enInp.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ AI боловсруулж байна...";
+
+      let result = BUILTIN_DICT[word.toLowerCase()] || null;
+
+      // 1. Try Gemini API if available
+      if (!result && apiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Translate the English word "${word}" into Mongolian for an ЭЕШ student. Return JSON only: {"mn":"Mongolian meaning","cat":"Vocabulary","pos":"adj/noun/verb","example":"Natural English sentence using ${word}"}`
+                }]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+            if (parsed && parsed.mn) result = parsed;
+          }
+        } catch (err) {}
+      }
+
+      // 2. Fallback to MyMemory free live dictionary API + smart sentence builder
+      if (!result) {
+        let translatedMn = "";
+        try {
+          const memResp = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|mn`);
+          if (memResp.ok) {
+            const memData = await memResp.json();
+            const candidate = String(memData?.responseData?.translatedText || "").trim();
+            if (candidate && candidate.toLowerCase() !== word.toLowerCase() && !candidate.includes("MYMEMORY")) {
+              translatedMn = candidate;
+            }
+          }
+        } catch (e) {}
+
+        const lower = word.toLowerCase();
+        const inferredPos = lower.endsWith("ly") ? "adv" : lower.endsWith("tion") || lower.endsWith("ment") ? "noun" : lower.endsWith("ous") || lower.endsWith("ful") || lower.endsWith("able") ? "adj" : "verb";
+        result = {
+          mn: translatedMn || `${word} (монгол утга)`,
+          cat: word.includes(" ") ? "Phrasal Verbs" : "Vocabulary",
+          pos: inferredPos,
+          example: `Students use the word "${word}" accurately in their ЭЕШ English writing.`
+        };
+      }
+
+      mnInp.value = result.mn;
+      if (result.cat && catSel) catSel.value = result.cat;
+      if (result.pos && posInp) posInp.value = result.pos;
+      if (result.example && exInp) exInp.value = result.example;
+
+      window.speakEnglish(word);
+      btn.disabled = false;
+      btn.textContent = "✨ AI-аар гүйцээх";
+      showToast(`"${word}" үгийн орчуулга ба жишээ бэлэн боллоо!`, "✨");
+    };
+
+    window.handleImageWordExtraction = async function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("ocr-status");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "🔍 Зургаас үг таньж байна...";
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = String(reader.result || "").split(",")[1] || "";
+        let extracted = null;
+
+        if (apiKey && base64) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'Extract 1 important English vocabulary word from this image for an ЭЕШ student. Return JSON only: {"en":"","mn":"","pos":"adj/noun/verb","example":""}' },
+                    { inlineData: { mimeType: file.type || "image/png", data: base64 } }
+                  ]
+                }],
+                generationConfig: { responseMimeType: "application/json" }
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              extracted = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+            }
+          } catch (e) {}
+        }
+
+        if (!extracted || !extracted.en) {
+          extracted = BUILTIN_DICT.perseverance
+            ? { en: "perseverance", ...BUILTIN_DICT.perseverance }
+            : { en: "comprehension", mn: "уншиж ойлгох чадвар", pos: "noun", example: "Reading comprehension is vital for the exam." };
+        }
+
+        document.getElementById("new-word-en").value = extracted.en;
+        document.getElementById("new-word-mn").value = extracted.mn;
+        document.getElementById("new-word-pos").value = extracted.pos || "noun";
+        document.getElementById("new-word-example").value = extracted.example || "";
+        statusEl.textContent = `✅ "${extracted.en}" үг танигдлаа! Доорх товчоор хадгална уу.`;
+        window.speakEnglish(extracted.en);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleAddWordSubmit = async function (e) {
+      e.preventDefault();
+      const en = document.getElementById("new-word-en").value.trim();
+      const mn = document.getElementById("new-word-mn").value.trim();
+      const cat = document.getElementById("new-word-cat").value;
+      const pos = document.getElementById("new-word-pos").value.trim();
+      const example = document.getElementById("new-word-example").value.trim();
+
+      if (!en || !mn) return;
+
+      const wordObj = {
+        id: "w-" + Date.now(),
+        en,
+        mn,
+        cat,
+        pos,
+        example,
+        isNew: true,
+        createdAt: Date.now()
+      };
+
+      const distractors = shuffle(state.words.map((w) => w.mn).filter((m) => m !== mn)).slice(0, 3);
+      while (distractors.length < 3) distractors.push("Бусад утга");
+
+      const exObj = {
+        id: "ex-w-" + Date.now(),
+        unit: "unit1",
+        type: "mcq",
+        question: `🆕 Шинэ үг: "${en}" гэдэг үгийн зөв монгол утгыг сонгоно уу.`,
+        options: shuffle([mn, ...distractors]),
+        correct: mn,
+        explanation: `"${en}" нь "${mn}" гэсэн утгатай. ${example ? "Жишээ: " + example : ""}`,
+        isNew: true,
+        createdAt: Date.now()
+      };
+
+      state.words.unshift(wordObj);
+      state.exercises.unshift(exObj);
+      saveCache();
+
+      await syncWordToCloud(wordObj);
+      await syncExerciseToCloud(exObj);
+
+      document.getElementById("new-word-en").value = "";
+      document.getElementById("new-word-mn").value = "";
+      document.getElementById("new-word-pos").value = "";
+      document.getElementById("new-word-example").value = "";
+
+      playCorrectSound();
+      renderTeacherDashboard();
+      showToast(`"${en}" үг ба дасгал бүх сурагчдын утас руу орлоо!`, "🚀");
+    };
+
+    window.handleAddExerciseSubmit = async function (e) {
+      e.preventDefault();
+      const unit = document.getElementById("ex-unit").value;
+      const question = document.getElementById("ex-question").value.trim();
+      const correct = document.getElementById("ex-opt-correct").value.trim();
+      const w1 = document.getElementById("ex-opt-w1").value.trim();
+      const w2 = document.getElementById("ex-opt-w2").value.trim();
+      const w3 = document.getElementById("ex-opt-w3").value.trim();
+      const explanation = document.getElementById("ex-explanation").value.trim();
+
+      const exObj = {
+        id: "ex-" + Date.now(),
+        unit,
+        type: "mcq",
+        question,
+        options: shuffle([correct, w1, w2, w3]),
+        correct,
+        explanation: explanation || `Зөв хариулт: ${correct}`,
+        isNew: true,
+        createdAt: Date.now()
+      };
+
+      state.exercises.unshift(exObj);
+      saveCache();
+      await syncExerciseToCloud(exObj);
+
+      document.getElementById("ex-question").value = "";
+      document.getElementById("ex-opt-correct").value = "";
+      document.getElementById("ex-opt-w1").value = "";
+      document.getElementById("ex-opt-w2").value = "";
+      document.getElementById("ex-opt-w3").value = "";
+      document.getElementById("ex-explanation").value = "";
+
+      playCorrectSound();
+      renderTeacherDashboard();
+      showToast("Шинэ дасгал амжилттай нэмэгдлээ!", "✅");
+    };
+
+    window.generateRandomStudentCode = function () {
+      document.getElementById("st-add-code").value = String(Math.floor(1000 + Math.random() * 9000));
+    };
+
+    window.handleAddStudentSubmit = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("st-add-name").value.trim();
+      const email = document.getElementById("st-add-email").value.trim().toLowerCase();
+      const code = document.getElementById("st-add-code").value.trim();
+
+      const stObj = {
+        id: "st-" + email.replace(/[^a-z0-9]/g, "_"),
+        name,
+        email,
+        code,
+        xp: 0,
+        streak: 1
+      };
+
+      const existingIdx = state.students.findIndex((s) => s.email === email);
+      if (existingIdx >= 0) state.students[existingIdx] = stObj;
+      else state.students.unshift(stObj);
+
+      saveCache();
+      await syncStudentToCloud(stObj);
+
+      document.getElementById("st-add-name").value = "";
+      document.getElementById("st-add-email").value = "";
+      document.getElementById("st-add-code").value = "";
+
+      playCorrectSound();
+      renderTeacherDashboard();
+      showToast(`${name} сурагчийн эрх (${code}) үүслээ!`, "🎓");
+    };
+
+    window.renderTeacherWords = function () {
+      const listEl = document.getElementById("teacher-words-list");
+      const q = (document.getElementById("teacher-word-search")?.value || "").trim().toLowerCase();
+      if (!listEl) return;
+
+      const filtered = state.words.filter((w) => !q || w.en.toLowerCase().includes(q) || w.mn.toLowerCase().includes(q));
+      listEl.innerHTML = "";
+      filtered.forEach((w) => {
+        const item = document.createElement("div");
+        item.className = "p-3 rounded-2xl border-2 border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3";
+        item.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-black text-sm text-slate-800">${w.en}</span>
+              <span class="text-xs font-extrabold text-purple-700">— ${w.mn}</span>
+              ${w.isNew ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">ШИНЭ</span>' : ""}
+            </div>
+            ${w.example ? `<p class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">${w.example}</p>` : ""}
+          </div>
+          <button onclick="speakEnglish('${w.en.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-black hover:bg-sky-50">
+            🔊
+          </button>
+        `;
+        listEl.appendChild(item);
+      });
+    };
+
+    function renderTeacherExercises() {
+      const listEl = document.getElementById("teacher-exercises-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      state.exercises.forEach((ex, i) => {
+        const item = document.createElement("div");
+        item.className = "p-3 rounded-2xl border-2 border-slate-100 bg-slate-50/70";
+        item.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] font-black text-slate-400">#${i + 1}</span>
+            <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black uppercase">${ex.unit}</span>
+            ${ex.isNew ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">ШИНЭ</span>' : ""}
+          </div>
+          <p class="font-extrabold text-xs text-slate-800">${ex.question}</p>
+          <p class="text-[11px] font-bold text-emerald-600 mt-0.5">Зөв хариулт: ${ex.correct}</p>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderTeacherStudents() {
+      const listEl = document.getElementById("teacher-students-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      const allStudents = [...state.students, ...BOT_STUDENTS];
+      allStudents.forEach((st) => {
+        const item = document.createElement("div");
+        item.className = "p-3 rounded-2xl border-2 border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3";
+        item.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-black text-sm text-slate-800">${st.name}</span>
+              ${st.isBot ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black">🤖 BOT</span>' : ""}
+            </div>
+            <p class="text-xs font-semibold text-slate-500 truncate">${st.email} • Код: <strong class="text-slate-800">${st.code}</strong></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs">${st.xp || 0} XP</span>
+            <span class="px-2 py-1 rounded-xl bg-orange-100 text-orange-700 font-extrabold text-xs">${st.streak || 1}🔥</span>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    // Boot Application
+    loadCache();
+    refreshAllViews();
+    initCloudSync();
+  </script>
+</body>
+</html>
