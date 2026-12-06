@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Миний PWA Сайт</title>
+</head> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FoxLearn ЭЕШ — Англи хэлний бэлтгэл</title>
@@ -2254,4 +2261,16 @@
     initCloudSync();
   </script>
 </body>
+<script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => console.log('SW бүртгэгдлээ:', reg.scope))
+          .catch((err) => console.log('SW алдаа:', err));
+      });
+    }
+  </script>
+</body>
+  
 </html>
