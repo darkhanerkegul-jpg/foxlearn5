@@ -1,6 +1,6 @@
 {
-  "name": "Миний Вэб Апп",
-  "short_name": "Вэб Апп",
+  "name": "Fox Learn",
+"short_name": "Fox Learn",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
